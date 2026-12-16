@@ -1,0 +1,33 @@
+:root {
+  /* Phase 2 replaces these with the full design tokens (docs/design.md). */
+  --font-body: 'Didact Gothic', system-ui, sans-serif;
+  --color-bg: #090a14;
+  --color-text: #ebede9;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+h1 {
+  font-size: 4rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}

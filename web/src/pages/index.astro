@@ -1,0 +1,23 @@
+---
+import '@fontsource/didact-gothic/400.css';
+import '../styles/global.css';
+
+import { pageTitle } from '../lib/site';
+
+const title = pageTitle();
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main>
+      <h1>Hello world</h1>
+    </main>
+  </body>
+</html>
