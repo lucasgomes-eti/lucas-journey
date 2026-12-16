@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*']
+      lint:
+        patterns: ['eslint', '@eslint/*', 'typescript-eslint', 'eslint-*', 'prettier', 'prettier-*', 'globals']
+      test:
+        patterns: ['vitest', '@playwright/test']
+
+  - package-ecosystem: gradle
+    directory: /api
+    schedule:
+      interval: weekly
+    groups:
+      kotlin-ktor:
+        patterns: ['org.jetbrains.kotlin*', 'io.ktor*']
+
+  - package-ecosystem: docker
+    directory: /api
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
