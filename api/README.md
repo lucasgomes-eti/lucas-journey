@@ -6,9 +6,9 @@ A small Kotlin + [Ktor](https://ktor.io) service for lucasgomes.dev.br, deployed
 In Phase 1 it has one route. The contact endpoint arrives in Phase 5 (see
 [`docs/plan.md`](../docs/plan.md)).
 
-| Method | Path      | Response                       |
-| ------ | --------- | ------------------------------ |
-| GET    | `/health` | `200` with `{"status":"ok"}`   |
+| Method | Path      | Response                     |
+| ------ | --------- | ---------------------------- |
+| GET    | `/health` | `200` with `{"status":"ok"}` |
 
 ## Requirements
 
@@ -21,8 +21,8 @@ There's no need to install Gradle: use the wrapper (`./gradlew`).
 
 All configuration comes from environment variables; see [`.env.example`](.env.example).
 
-| Variable | Default | Notes                               |
-| -------- | ------- | ----------------------------------- |
+| Variable | Default | Notes                                        |
+| -------- | ------- | -------------------------------------------- |
 | `PORT`   | `8080`  | Railway sets it. Invalid values stop startup |
 
 ## Commands
@@ -31,7 +31,7 @@ Run from `api/`:
 
 ```sh
 ./gradlew run            # start on http://localhost:8080
-./gradlew test           # unit and route tests (JUnit 5 platform, Ktor testApplication)
+./gradlew test           # unit and route tests (JUnit 6, Ktor testApplication)
 ./gradlew ktlintCheck    # lint (ktlint)
 ./gradlew ktlintFormat   # fix formatting
 ./gradlew build          # compile, test, lint and package (what CI runs)
