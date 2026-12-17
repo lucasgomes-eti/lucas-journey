@@ -69,6 +69,9 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/web -w /web --ipc
 
 Page copy (hero text, rotating titles) lives in `web/src/data/copy.ts`.
 
+On phones the site has two layouts under comparison: variant A (the rocket on the right, the
+default) and variant B (the rocket faded behind the text). Add `?layout=b` to the URL to see B.
+
 Run these from `api/`: `./gradlew run`, `./gradlew test`, `./gradlew ktlintCheck`, and
 `./gradlew build` (everything CI runs). See [api/README.md](api/README.md).
 

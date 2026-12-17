@@ -88,8 +88,13 @@ In `api/`: `./gradlew build`.
 - During a View Transition the browser's overlay covers the page, so it fires `pointerleave` on
   the element under the pointer although the pointer hasn't moved. Pointer handlers must ignore
   events while `<html>` has the `theme-swap` class (see `src/scripts/motion.ts`).
-- The inline theme script is `initTheme` serialised with `toString()`: keep that function
-  self-contained (no imports or outer variables).
+- The inline `<head>` scripts are `initTheme` and `initLayout` serialised with `toString()`:
+  keep those functions self-contained (no imports or outer variables).
+- Give every animated property one GSAP owner (the rocket has a wrapper per timeline), so a
+  timeline can jump to its end without undoing another. GSAP reads a CSS `translate*(%)` back
+  as pixels: set start transforms in GSAP, not CSS.
+- After a View Transition, WebKit can keep a stale `:hover` and skip `pointerleave`. Check the
+  pointer's position instead (see `src/scripts/hover-fill.ts`).
 - WebKit may not start locally on some Linux distros (missing system libraries). Run it in
   Playwright's Docker image instead (see the README).
 - Railway's `railway.json` (Config as Code) is deprecated and stops working on 2027-01-01, so

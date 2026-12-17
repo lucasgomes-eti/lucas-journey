@@ -8,6 +8,22 @@ import { prefersReducedMotion, THEME_SWAP_END, themeSwapInProgress } from './mot
  * toward where the pointer leaves. Skipped for touch, the active pill, disabled controls
  * and reduced motion (CSS then does a plain colour change).
  */
+let pointer: { x: number; y: number } | null = null;
+/** Empties each control's fill toward a point given in viewport coordinates. */
+const emptiers = new Map<HTMLElement, (clientX: number, clientY: number) => void>();
+
+/** True if the mouse's last known position is inside the control. */
+function pointerOver(el: HTMLElement): boolean {
+  if (!pointer) return false;
+  const box = el.getBoundingClientRect();
+  return (
+    pointer.x >= box.left &&
+    pointer.x <= box.right &&
+    pointer.y >= box.top &&
+    pointer.y <= box.bottom
+  );
+}
+
 function attach(el: HTMLElement): void {
   const dot = document.createElement('span');
   dot.className = 'hfill';
@@ -62,15 +78,22 @@ function attach(el: HTMLElement): void {
     gsap.to(dot, { scale: 0, duration: 0.45, ease: 'power3.inOut' });
   };
 
+  const emptyToward = (clientX: number, clientY: number): void => {
+    const box = el.getBoundingClientRect();
+    empty(clientX - box.left, clientY - box.top);
+  };
+  emptiers.set(el, emptyToward);
+
   el.addEventListener('pointerleave', (ev) => {
     // A theme switch's overlay fakes a leave; the switch-end handler below settles it.
     if (ev.pointerType === 'touch' || themeSwapInProgress()) return;
-    const box = el.getBoundingClientRect();
-    empty(ev.clientX - box.left, ev.clientY - box.top);
+    emptyToward(ev.clientX, ev.clientY);
   });
 
   document.addEventListener(THEME_SWAP_END, () => {
-    if (el.classList.contains('filled') && !el.matches(':hover')) {
+    // :hover isn't reliable after a view transition (WebKit may not refresh it until the
+    // mouse moves), so check the pointer's last known position against the control.
+    if (el.classList.contains('filled') && !pointerOver(el)) {
       empty(el.offsetWidth / 2, el.offsetHeight / 2);
     }
   });
@@ -86,5 +109,20 @@ function attach(el: HTMLElement): void {
 }
 
 if (!prefersReducedMotion()) {
+  document.addEventListener(
+    'pointermove',
+    (ev) => {
+      if (ev.pointerType === 'touch') return;
+      pointer = { x: ev.clientX, y: ev.clientY };
+      // After a view transition WebKit can lose track of what's under the pointer and then
+      // never send pointerleave, so a fill left behind by a missed leave is emptied here.
+      if (themeSwapInProgress()) return;
+      for (const [el, emptyToward] of emptiers) {
+        if (el.classList.contains('filled') && !pointerOver(el))
+          emptyToward(ev.clientX, ev.clientY);
+      }
+    },
+    { passive: true },
+  );
   document.querySelectorAll<HTMLElement>('[data-hover-fill]').forEach(attach);
 }

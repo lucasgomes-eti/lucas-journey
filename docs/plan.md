@@ -181,6 +181,18 @@ The rocket and the scroll story from lift-off to landing.
 
 **Done when:** the flight works scrolling down and back up, in both themes, with reduced motion, and the phone layout is chosen.
 
+**Outcome (built 17 Dec 2026, phone layout still to choose).** Built as described, with these details:
+
+- **No new dependencies:** GSAP and ScrollTrigger came in Phase 2.
+- **One owner per property:** lift-off, landing, bob and separation each move their own wrapper (`[data-rocket-lift]`, `[data-rocket-land]`, `[data-rocket-bob]`, the SVG). In the prototype, lift-off and landing both moved `.lift`, so finishing one could undo the other. Now any timeline can jump to its end safely.
+- **Long jumps** (decided): a link to a section two or more away fades the rocket, ground and surface out while the page scrolls. At the destination, every scrubbed timeline is set to its trigger's progress, then they fade back in. The jump ends only once the scroll position holds still for two frames, because WebKit leaves gaps in scroll events. A link to the next section plays the flight as usual.
+- **Deep links and reloads** below LiftOff skip the lift-off, so the rocket never rises from the pad offset at Arrival.
+- **Reduced motion:** one still pose per section; the ground is hidden past LiftOff; meteors rest mid-sky. A test checks that nothing in the rocket changes style for half a second at each section.
+- **GSAP and CSS transforms:** the surface starts off screen with `translateY(110%)` in CSS. GSAP reads that back as pixels, so the script sets `y: 0` and `yPercent` itself.
+- **Phone variants:** an inline `<head>` script (`initLayout`, serialised like `initTheme`) sets `data-layout` on `<html>` from `?layout=b` before first paint. Variant A is the default.
+- **Hover fill fix (WebKit):** after a theme switch WebKit sometimes loses track of what's under the pointer, so `:hover` is wrong and `pointerleave` never comes. The fill now checks the pointer's last position and empties on `pointermove` when the pointer is outside. This flaked once in 16 runs on `main` before the fix.
+- **`css-what` alerts** (decided): three moderate Dependabot alerts for `css-what` 7, used by `svgo` 4.1 (via Astro) at build time only. Left open until `svgo` moves to `css-select` 7, rather than forcing a major version under it.
+
 ### Phase 4 — Content sections
 
 Projects, Skills and Experience, all driven by Markdown files so adding content needs no code.

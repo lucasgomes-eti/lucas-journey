@@ -3,6 +3,7 @@ import '@fontsource/didact-gothic/400.css';
 import '@fontsource/grenze-gotisch/700.css';
 import '../styles/global.css';
 
+import { layoutInitScript } from '../lib/layout';
 import { themeInitScript } from '../lib/theme';
 
 interface Props {
@@ -25,6 +26,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <!-- Sets data-theme before first paint so the wrong theme never flashes. -->
     <script is:inline set:html={themeInitScript} />
+    <!-- Sets data-layout (phone variant A or B, ?layout=b) before first paint. -->
+    <script is:inline set:html={layoutInitScript} />
   </head>
   <body>
     <a class="skip-link" href="#content">

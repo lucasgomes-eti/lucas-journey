@@ -200,3 +200,14 @@ html.to-dark::view-transition-old(root) {
     color: var(--bg);
   }
 }
+
+/* Long jumps (a pill several sections away): the flight layer fades out while the page
+   scrolls and comes back in the destination's state (src/scripts/flight.ts). A filter, so
+   it never fights the opacity GSAP animates on the same elements. */
+[data-flight-layer] {
+  transition: filter 0.25s;
+}
+
+:root[data-jumping] [data-flight-layer] {
+  filter: opacity(0);
+}

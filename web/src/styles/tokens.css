@@ -35,6 +35,40 @@
   --frame-glow-strong: drop-shadow(0 0 4px rgb(115 190 211 / 60%));
   --rose-glow: drop-shadow(0 0 4px rgb(223 132 165 / 60%));
 
+  /* Rocket (src/components/Rocket.astro): every fill and stroke reads one of these */
+  --rk-outline: #10141f;
+  --rk-body: #c7cfcc;
+  --rk-shade: #819796;
+  --rk-fin: #c65197;
+  --rk-stripe: #73bed3;
+  --rk-metal: #394a50;
+  --rk-inter: #577277;
+  --rk-window: #172038;
+  --rk-glare: #a4dddb;
+  --rk-light: #df84a5;
+  --rk-flame-out: #cf573c;
+  --rk-flame-mid: #de9e41;
+  --rk-flame-in: #e8c170;
+  --rk-flame-stroke: none;
+  --rk-glow: url('#rk-glow-filter');
+  --rk-hatch-paper: #e6e6ec;
+  --rk-hatch-ink: #0e0e12;
+
+  /* Backdrops (src/components/Backdrops.astro) */
+  --star: rgb(235 237 233 / 60%);
+  --meteor-head: #de9e41;
+  --meteor-tail: rgb(207 87 60 / 0%);
+  --meteor-tail-2: rgb(223 132 165 / 90%);
+  --planet: #202e37;
+  --planet-line: #577277;
+  --nebula:
+    radial-gradient(40vw 30vh at 18% 30%, rgb(122 54 123 / 28%), transparent 70%),
+    radial-gradient(36vw 28vh at 70% 70%, rgb(64 39 81 / 45%), transparent 70%),
+    radial-gradient(22vw 18vh at 60% 22%, rgb(79 143 186 / 16%), transparent 70%);
+  --surface-top: #151d28;
+  --surface-edge: #a4dddb;
+  --surface-glow: 0 -8px 26px -12px #a4dddb;
+
   /* Typography (Didact Gothic has one weight: hierarchy comes from size, case and tracking) */
   --font-body: 'Didact Gothic', system-ui, sans-serif;
   --font-display: 'Grenze Gotisch', 'UnifrakturMaguntia', serif;
@@ -65,6 +99,8 @@
   --rocket-width: calc(82vh * 200 / 712);
   --rocket-gap: 3vw;
   --rocket-right: 3vw;
+  /* Horizontal centre of the rocket, measured from the right edge (pad, dust) */
+  --rocket-centre: calc(var(--rocket-right) + var(--rocket-gap) + var(--rocket-width) / 2);
   --col: 720px;
   --col-wide: 1480px;
 
@@ -99,5 +135,45 @@
   --frame-glow-strong: none;
   --rose-glow: none;
 
+  --rk-outline: #0e0e12;
+  --rk-body: #e6e6ec;
+  --rk-shade: url('#rk-hatch');
+  --rk-fin: #0e0e12;
+  --rk-stripe: #0e0e12;
+  --rk-metal: #333346;
+  --rk-inter: #c1c1d2;
+  --rk-window: url('#rk-hatch');
+  --rk-glare: #e6e6ec;
+  --rk-light: #e6e6ec;
+  --rk-flame-out: #e6e6ec;
+  --rk-flame-mid: url('#rk-hatch');
+  --rk-flame-in: #e6e6ec;
+  --rk-flame-stroke: #0e0e12;
+  --rk-glow: none;
+
+  --star: transparent;
+  --meteor-head: #0e0e12;
+  --meteor-tail: rgb(14 14 18 / 0%);
+  --meteor-tail-2: rgb(14 14 18 / 90%);
+  --planet: #e6e6ec;
+  --planet-line: #0e0e12;
+  --nebula:
+    radial-gradient(40vw 30vh at 18% 30%, rgb(83 83 115 / 10%), transparent 70%),
+    radial-gradient(36vw 28vh at 70% 70%, rgb(83 83 115 / 8%), transparent 70%);
+  --surface-top: #c1c1d2;
+  --surface-edge: #0e0e12;
+  --surface-glow: none;
+
   color-scheme: light;
+}
+
+/* Phones: the rocket's centre for the pad and the dust (variant A on the right, B centred) */
+@media (width <= 767px) {
+  :root {
+    --rocket-centre: 12vw;
+  }
+
+  :root[data-layout='b'] {
+    --rocket-centre: 50vw;
+  }
 }
