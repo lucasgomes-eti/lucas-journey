@@ -141,6 +141,7 @@ A public repo with the full toolchain, deploying a one-page "Hello world" to htt
 - **CI:** runs on pull requests and on pushes to `main` only, so feature-branch pushes aren't scanned twice. Three jobs: web, api, and gitleaks (binary pinned to 8.30.1, PR comments off, so the job stays read-only).
 - **Dependabot:** `.github/dependabot.yml` updates npm, Gradle, Docker and Actions weekly; alerts and security updates are on in the repo settings.
 - **Branch protection:** a ruleset on `main` blocks deletion and force pushes, requires a pull request (0 approvals) and requires the three CI checks.
+- **Domain timing:** after the custom domain was saved, HTTPS on the apex worked within minutes. Plain `http://` on the apex answered "Site not found" (404) for more than 30 minutes before it began redirecting to HTTPS. If it happens again, wait before changing anything.
 - **Pre-commit hook:** a plain git hook in `.githooks/`, enabled with `git config core.hooksPath .githooks`. It needs the gitleaks binary and warns (without blocking) if gitleaks is missing.
 
 ### Phase 2 — Design system and page shell
