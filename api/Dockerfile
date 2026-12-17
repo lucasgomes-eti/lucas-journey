@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build: compile and package a single runnable JAR -------------------------
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src
 
 # Wrapper and build scripts first, so the dependency layer is cached between builds.
@@ -14,7 +14,7 @@ COPY src ./src
 RUN ./gradlew --no-daemon --quiet buildFatJar
 
 # ---- Run: JRE only, as an unprivileged user -----------------------------------
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 RUN groupadd --system app && useradd --system --gid app --uid 10001 --no-create-home app
 WORKDIR /app
 COPY --from=build /src/build/libs/api.jar ./api.jar
