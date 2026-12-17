@@ -23,7 +23,7 @@ Reference: the [design doc](https://claude.ai/artifact/UT4zvBZRE4USG3miALv4Xy) a
 
 ## Technical decisions
 
-Lucas chose the first seven rows on 15 Dec 2026. The rest are defaults picked to match those choices; any of them can change before Phase 1 starts.
+Lucas chose the first seven rows on 15 Dec 2026. The rest are defaults picked to match those choices. On 16 Dec 2026 the runtime changed to Node 26 LTS and npm.
 
 | Area | Choice | Why |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Lucas chose the first seven rows on 15 Dec 2026. The rest are defaults picked to
 | Repo | One repo, `web/` and `api/` | One place for code, docs and issues; separate CI jobs and deploys |
 | Styles | Plain CSS with design tokens (custom properties) | Matches the prototype; both themes from one set of variables |
 | DNS | Registro.br | Where lucasgomes.dev.br is registered |
-| Runtime | Node 22 LTS, pnpm | Astro 6 requires Node 22 or later ([Astro 6](https://astro.build/blog/astro-6)) |
+| Runtime | Node 26 LTS, npm (bundled with Node) | The current Active LTS, supported until April 2029; Astro 7 needs Node 22.23.4 or later. Changed from Node 22 and pnpm on 16 Dec 2026 |
 | Animation | GSAP with ScrollTrigger and ScrollToPlugin | Proven in the prototype; free, plugins included |
 | Graph | force-graph | Proven in the prototype |
 | Icons and fonts | Lucide, Simple Icons (GitHub); Didact Gothic and Grenze Gotisch via Fontsource | Self-hosted, no runtime calls to Google |
@@ -69,7 +69,9 @@ lucas-journey/
 │  ├─ src/test/kotlin/
 │  ├─ Dockerfile
 │  └─ .env.example
-├─ .github/workflows/    ci.yml, deploy-web.yml
+├─ .github/             workflows/ (ci.yml, deploy-web.yml), dependabot.yml
+├─ .githooks/           pre-commit (gitleaks)
+├─ .gitleaks.toml
 ├─ CLAUDE.md
 ├─ LICENSE
 └─ README.md
@@ -115,7 +117,7 @@ Each phase is one or more pull requests into `main`. A phase is done only when i
 A public repo with the full toolchain, deploying a one-page "Hello world" to https://lucasgomes.dev.br and a bare API health check to https://api.lucasgomes.dev.br.
 
 - **Repo:** `lucas-journey`, public, MIT `LICENSE` for the code (texts, images and the CV stay all rights reserved, stated in the README), `README` (what it is, how to run it), `.gitignore`, `.editorconfig`, `.nvmrc` (22), `CLAUDE.md` with project conventions, and `docs/` holding the design doc and this plan as Markdown.
-- **web/:** Astro with TypeScript strict and pnpm. One page that says "Hello world" in Didact Gothic, `site` set to `https://lucasgomes.dev.br`, a `.env.example`.
+- **web/:** Astro with TypeScript strict and npm. One page that says "Hello world" in Didact Gothic, `site` set to `https://lucasgomes.dev.br`, a `.env.example`.
 - **api/:** a bare Kotlin + Ktor service (Gradle Kotlin DSL, JDK 21) with one route, `GET /health`, returning `{"status":"ok"}`. It reads only Railway's `PORT`, so it needs no secrets; the contact endpoint arrives in Phase 5.
 - **API deploy:** a Dockerfile in `api/`; a Railway service watching `api/`, with `/health` as its health check path; custom domain `api.lucasgomes.dev.br` with a CNAME at Registro.br.
 - **Quality:** ESLint, Prettier and `astro check`; one sample Vitest test; one Ktor `testApplication` test that `/health` returns 200; one Playwright test that the page loads with the right title, run against `astro preview`.
@@ -125,6 +127,22 @@ A public repo with the full toolchain, deploying a one-page "Hello world" to htt
 - **Repo settings (manual):** secret scanning with push protection, Dependabot alerts and updates, branch protection on `main` requiring CI.
 
 **Done when:** https://lucasgomes.dev.br shows "Hello world" over HTTPS, `www` redirects to the apex, https://api.lucasgomes.dev.br/health returns 200 over HTTPS, a test pull request runs CI green, and the README's local steps work on a clean clone.
+
+**Outcome (done 17 Dec 2026, PR #1).** Built as described, with these changes and details:
+
+- **Runtime:** Node 26 LTS with npm instead of Node 22 and pnpm. `.nvmrc` says `26`, `engines` plus `engine-strict` reject older Node versions, and the lockfile is `web/package-lock.json`.
+- **Versions in use:** Astro 7.5.2 (the current major; this plan originally said 6), TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.66.0, ESLint 10 with typescript-eslint 8.76 and eslint-plugin-astro 3.2, Prettier 3.10; Kotlin 2.5.0, Ktor 3.6.2, Gradle 9.9.4, JUnit 6.1.3, ktlint 1.8.0. Versions are pinned exactly (`--save-exact`; Gradle version catalog).
+- **TypeScript 7 is on hold:** `@astrojs/check` and `typescript-eslint` don't support it yet.
+- **Astro 7 and agents:** Astro moves `astro dev` / `astro preview` to the background when it detects an AI agent. The Playwright web server passes `--ignore-lock` to stay in the foreground.
+- **Playwright:** Chromium only for now. WebKit, a phone viewport and a reduced-motion run arrive in Phase 2, as planned.
+- **Railway is configured in its dashboard, not in code.** `railway.json` (Config as Code) is deprecated: new services can't use it, and it stops working on 2027-01-01. Railway's replacement (`.railway/railway.ts`) can be considered later.
+- **Railway service settings:** service `api`, root directory `/api`, branch `main`, Dockerfile builder, watch path `/api/**`, health check `/health`, no variables (Railway sets `PORT`). The domain `api.lucasgomes.dev.br` is a CNAME at Registro.br pointing to the Railway target.
+- **API container:** multi-stage Dockerfile (JDK 21 to build a fat JAR, JRE 21 to run) as a non-root user. An invalid `PORT` stops startup.
+- **CI:** runs on pull requests and on pushes to `main` only, so feature-branch pushes aren't scanned twice. Three jobs: web, api, and gitleaks (binary pinned to 8.30.1, PR comments off, so the job stays read-only).
+- **Dependabot:** `.github/dependabot.yml` updates npm, Gradle, Docker and Actions weekly; alerts and security updates are on in the repo settings.
+- **Branch protection:** a ruleset on `main` blocks deletion and force pushes, requires a pull request (0 approvals) and requires the three CI checks.
+- **Domain timing:** after the custom domain was saved, HTTPS on the apex worked within minutes. Plain `http://` on the apex answered "Site not found" (404) for more than 30 minutes before it began redirecting to HTTPS. If it happens again, wait before changing anything.
+- **Pre-commit hook:** a plain git hook in `.githooks/`, enabled with `git config core.hooksPath .githooks`. It needs the gitleaks binary and warns (without blocking) if gitleaks is missing.
 
 ### Phase 2 — Design system and page shell
 
@@ -237,8 +255,8 @@ Logic is tested fast with unit tests; flows and animation states are tested in a
 
 | Layer | Tool | Covers | Runs |
 | --- | --- | --- | --- |
-| Web logic | Vitest | Geometry (arches, gable, landing distance), wikilink parser and graph builder, content schemas, form validation, game logic | `pnpm test` locally; every PR |
-| Web flows | Playwright | Page load, nav and scroll spy, theme switch and persistence, rocket `data-stage` per section, graph clicks, timeline filters, form states (API mocked), easter egg | `pnpm test:e2e` against `astro preview`; every PR |
+| Web logic | Vitest | Geometry (arches, gable, landing distance), wikilink parser and graph builder, content schemas, form validation, game logic | `npm test` locally; every PR |
+| Web flows | Playwright | Page load, nav and scroll spy, theme switch and persistence, rocket `data-stage` per section, graph clicks, timeline filters, form states (API mocked), easter egg | `npm run test:e2e` against `astro preview`; every PR |
 | API | Ktor `testApplication` + JUnit 5 | Validation, Turnstile, rate limit, CORS, sinks | `./gradlew test`; every PR touching `api/` |
 | Secrets | gitleaks | Keys and tokens in commits | Pre-commit and every PR |
 
@@ -247,6 +265,8 @@ Logic is tested fast with unit tests; flows and animation states are tested in a
 - **Later, if wanted:** visual snapshots and automated accessibility checks (axe) slot into the same Playwright setup.
 
 ## Claude Code starter prompt
+
+Kept as it was used for Phase 1. Where it differs from the Phase 1 outcome above (Node 22 and pnpm), the outcome wins.
 
 Before running it: create the empty public repo `lucas-journey` on GitHub, clone it, and export the design doc and this plan as Markdown into `docs/design.md` and `docs/plan.md`. Then start Claude Code in the repo folder and paste:
 
@@ -286,7 +306,7 @@ Phase 1 is done when https://lucasgomes.dev.br shows "Hello world" over HTTPS, w
 | Question | Needed by | Note |
 | --- | --- | --- |
 | Licence for content (texts, images, CV) | Phase 1 | Decided: all rights reserved; MIT covers code only |
-| Your GitHub username or organisation | Phase 1 | Sets the `www` CNAME target and repo URL |
+| Your GitHub username or organisation | Phase 1 | Decided: `lucasgomes-eti` (`www` CNAME to `lucasgomes-eti.github.io`) |
 | Phone layout: variant A or B | End of Phase 3 | Decided by comparing both builds |
 | Email provider for the API | Start of Phase 5 | Any transactional email service with an API key works behind `MessageSink` |
 | Analytics: a cookie-free tool or none | Phase 7 | Affects the privacy note on the site |
