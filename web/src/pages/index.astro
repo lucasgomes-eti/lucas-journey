@@ -1,23 +1,88 @@
 ---
-import '@fontsource/didact-gothic/400.css';
-import '../styles/global.css';
-
+import Hero from '../components/Hero.astro';
+import Nav from '../components/Nav.astro';
+import Section from '../components/Section.astro';
+import { arrival } from '../data/copy';
+import { sections } from '../data/sections';
+import Base from '../layouts/Base.astro';
 import { pageTitle } from '../lib/site';
 
-const title = pageTitle();
+const [, ...contentSections] = sections;
+const year = new Date().getFullYear();
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main>
-      <h1>Hello world</h1>
-    </main>
-  </body>
-</html>
+<Base title={pageTitle()}>
+  <Nav />
+  <main id="content" tabindex="-1">
+    <Hero />
+    {contentSections.map((section) => (
+      <Section id={section.id} title={section.title}>
+        {section.id === 'arrival' && <p class="lead">{arrival.lead}</p>}
+      </Section>
+    ))}
+  </main>
+  <footer class="footer">&copy; {year} Lucas Gomes</footer>
+</Base>
+
+<style>
+  main {
+    position: relative;
+    z-index: 3;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  /* One full-height section per flight stage; the rocket column stays clear on the right. */
+  main :global(.section) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 96px var(--page-gutter) 64px;
+  }
+
+  main :global(.col) {
+    width: min(var(--col), 100%);
+  }
+
+  main :global(.col.wide) {
+    width: min(
+      var(--col-wide),
+      calc(
+        100vw - var(--page-gutter) - var(--rocket-right) - var(--rocket-width) - 2 *
+          var(--rocket-gap) - 2vw
+      )
+    );
+  }
+
+  main :global(#arrival) {
+    padding-bottom: 20vh;
+  }
+
+  .lead {
+    max-width: 56ch;
+    margin: -8px 0 24px;
+    color: var(--muted);
+    font-size: 20px;
+  }
+
+  .footer {
+    position: relative;
+    z-index: 3;
+    padding: 0 var(--page-gutter) 20px;
+    color: var(--muted);
+    font-size: var(--text-label);
+  }
+
+  @media (width <= 767px) {
+    main :global(.section) {
+      padding: 84px 4vw 48px;
+    }
+
+    main :global(:is(.col, .col.wide)) {
+      width: 72vw;
+    }
+  }
+</style>

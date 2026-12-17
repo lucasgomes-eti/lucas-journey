@@ -14,8 +14,15 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'on-first-retry',
   },
-  // Phase 2 adds WebKit, a phone viewport and a reduced-motion run.
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'reduced-motion',
+      use: { ...devices['Desktop Chrome'], contextOptions: { reducedMotion: 'reduce' } },
+    },
+  ],
   webServer: {
     // CI builds in an earlier step; locally, build first so tests never run a stale dist/.
     // --ignore-lock keeps `astro preview` in the foreground even when Astro detects an AI

@@ -7,8 +7,13 @@ time, as the plan describes.
 ## Layout
 
 - `web/`: Astro 7 static site. TypeScript strict, plain CSS with custom properties, npm.
-  Pages in `src/pages/`, shared logic in `src/lib/`, styles in `src/styles/`, tests in
-  `tests/unit/` (Vitest) and `tests/e2e/` (Playwright).
+  - `src/pages/`, `src/layouts/`, `src/components/`: markup, with styles scoped per component.
+  - `src/styles/tokens.css`: every colour, size and spacing value, for both themes. Components
+    read tokens only; dark is the default and `[data-theme='light']` on `<html>` switches.
+  - `src/data/`: page copy (`copy.ts`) and the section list (`sections.ts`).
+  - `src/lib/`: pure logic (geometry, theme), unit-tested.
+  - `src/scripts/`: browser behaviour (nav frame, theme toggle, hover fill, scroll spy).
+  - Tests: `tests/unit/` (Vitest) and `tests/e2e/` (Playwright).
 - `api/`: Kotlin + Ktor on JDK 21, Gradle Kotlin DSL with a version catalog
   (`gradle/libs.versions.toml`). Deployed to Railway from `api/Dockerfile`.
 - `docs/`: design doc and phased plan. Update `docs/plan.md` when a decision changes.
@@ -25,6 +30,7 @@ npm run format      # auto-fix formatting and lint
 npm run check       # astro check (types)
 npm test            # Vitest
 npm run test:e2e    # Playwright: builds, then tests against astro preview on port 4329
+                    # projects: chromium, webkit, phone, reduced-motion (--project=<name>)
 ```
 
 API (from `api/`):
@@ -52,7 +58,11 @@ In `api/`: `./gradlew build`.
 - **Commits:** small Conventional Commits (`feat(web):`, `fix(api):`, `ci:`, `docs:`) on a
   branch, merged to `main` through a pull request with CI green. Never push to `main`.
 - **Tests:** test logic with Vitest or Ktor `testApplication`, and flows with Playwright. E2E
-  tests wait on `data-*` state, never on sleeps.
+  tests wait on `data-*` or ARIA state (`aria-current`, `data-theme`, `data-index`), never on
+  sleeps. Retrying assertions can hide a brief wrong state: record it in the page (for example
+  with a MutationObserver) when the glitch itself is what you're testing.
+- **Motion:** every animation has a reduced-motion path (instant or none), and every hover effect
+  is skipped on touch.
 - **Fonts and assets:** self-host them (Fontsource); no runtime calls to Google Fonts or CDNs.
 
 ## Secrets and personal data (the repo is public)
@@ -75,5 +85,12 @@ In `api/`: `./gradlew build`.
   does). Stop stray servers with `npx astro preview stop` / `npx astro dev stop`.
 - `astro.config.mjs` runs before Astro loads `.env`, so it reads variables with Vite's
   `loadEnv`.
+- During a View Transition the browser's overlay covers the page, so it fires `pointerleave` on
+  the element under the pointer although the pointer hasn't moved. Pointer handlers must ignore
+  events while `<html>` has the `theme-swap` class (see `src/scripts/motion.ts`).
+- The inline theme script is `initTheme` serialised with `toString()`: keep that function
+  self-contained (no imports or outer variables).
+- WebKit may not start locally on some Linux distros (missing system libraries). Run it in
+  Playwright's Docker image instead (see the README).
 - Railway's `railway.json` (Config as Code) is deprecated and stops working on 2027-01-01, so
   Railway service settings live in its dashboard.

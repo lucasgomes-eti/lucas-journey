@@ -1,0 +1,221 @@
+---
+import { sections } from '../data/sections';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<!--
+  Fixed top bar: logo, the five section pills inside a Gothic lancet window (the frame is
+  drawn by src/scripts/nav-frame.ts and redrawn on resize), and the theme toggle.
+  The active pill carries aria-current="location" (src/scripts/scroll-spy.ts).
+-->
+<header class="topbar">
+  <a class="logo" href="#liftoff" aria-label="Lucas Gomes, back to the top">
+    LG
+  </a>
+  <nav class="navwin" aria-label="Sections" data-nav-window>
+    <svg class="frame" aria-hidden="true" data-nav-frame></svg>
+    <div class="pills" data-pills>
+      {sections.map((section, i) => (
+        <a
+          href={`#${section.id}`}
+          data-section-link={section.id}
+          data-hover-fill
+          aria-current={i === 0 ? 'location' : undefined}
+        >
+          {section.label}
+        </a>
+      ))}
+    </div>
+  </nav>
+  <ThemeToggle />
+</header>
+
+<style>
+  .topbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 20px;
+    background: linear-gradient(var(--bg) 55%, transparent);
+  }
+
+  .logo {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    text-decoration: none;
+    text-shadow: var(--title-shadow);
+  }
+
+  .navwin {
+    position: relative;
+    max-width: calc(100vw - 150px - 2 * var(--ext, 0px));
+    margin: 0 var(--ext, 0px);
+  }
+
+  .frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* The frame's children are created by script, so these rules are global. */
+  .frame :global(.wall) {
+    fill: var(--wall);
+  }
+
+  .frame :global(.joint) {
+    fill: none;
+    stroke: var(--joint);
+    stroke-width: 1;
+  }
+
+  .frame :global(.fill) {
+    fill: var(--win-fill);
+  }
+
+  .frame :global(.roof) {
+    fill: none;
+    stroke: var(--win-out);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .frame :global(.roof-inner) {
+    fill: none;
+    stroke: var(--win-in);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+  }
+
+  .frame :global(.crocket) {
+    fill: none;
+    stroke: var(--win-out);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .frame :global(.finial) {
+    fill: none;
+    stroke: var(--win-out);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .frame :global(.knob) {
+    fill: var(--win-out);
+  }
+
+  .frame :global(.ring) {
+    fill: var(--win-fill);
+    stroke: var(--win-out);
+    stroke-width: 1.6;
+  }
+
+  .frame :global(.foil) {
+    fill: var(--glass);
+    stroke: var(--rose);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    filter: var(--rose-glow);
+  }
+
+  .frame :global(.window) {
+    fill: none;
+    stroke: var(--win-out);
+    stroke-width: 2;
+    filter: var(--frame-glow-strong);
+  }
+
+  .frame :global(.window-inner) {
+    fill: none;
+    stroke: var(--win-in);
+    stroke-width: 1.25;
+  }
+
+  .frame :global(:is(.roof, .crocket, .finial, .ring)) {
+    filter: var(--frame-glow);
+  }
+
+  /* Pills scroll inside the window and fade out before the arches. */
+  .pills {
+    --pad: 42px;
+
+    position: relative;
+    display: flex;
+    gap: 6px;
+    padding: 9px var(--pad);
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask: linear-gradient(
+      90deg,
+      transparent calc(var(--pad) - 16px),
+      #000 calc(var(--pad) - 4px),
+      #000 calc(100% - var(--pad) + 4px),
+      transparent calc(100% - var(--pad) + 16px)
+    );
+  }
+
+  .pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pills a {
+    flex: none;
+    padding: 6px 14px;
+    border: var(--line) solid transparent;
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.25s;
+  }
+
+  .pills a:hover {
+    border-color: var(--border);
+  }
+
+  .pills a[aria-current] {
+    background: var(--accent);
+    color: var(--bg);
+    box-shadow: var(--glow);
+  }
+
+  @media (width <= 640px) {
+    .topbar {
+      padding: 14px 12px;
+    }
+
+    .logo {
+      display: none;
+    }
+
+    .navwin {
+      max-width: calc(100vw - 72px - 2 * var(--ext, 0px));
+    }
+
+    .pills {
+      --pad: 38px;
+
+      padding: 8px var(--pad);
+    }
+
+    .pills a {
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/nav-frame';
+  import '../scripts/scroll-spy';
+</script>

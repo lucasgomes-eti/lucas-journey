@@ -1,0 +1,103 @@
+/*
+ * Design tokens (docs/design.md → Visual identity). Dark (Cyberpunk) is the default;
+ * [data-theme='light'] on <html> switches to the Gothic ink-on-paper theme.
+ * Components read only these variables, so both themes share one layout.
+ */
+
+:root {
+  /* Colour roles: dark */
+  --bg: #090a14;
+  --surface: rgb(21 29 40 / 72%);
+  --surface-solid: #151d28;
+  --border: #202e37;
+  --ink: #ebede9;
+  --muted: #a8b5b2;
+  --accent: #73bed3; /* neon cyan: links, active pill */
+  --accent-2: #df84a5; /* neon pink: highlights */
+  --accent-3: #a8ca58; /* acid lime: success, score */
+  --warning: #de9e41;
+  --danger: #cf573c; /* shapes only: under 5:1 on --bg */
+
+  /* Neon is an effect, not only a colour */
+  --glow: 0 0 14px rgb(115 190 211 / 55%);
+  --glow-2: 0 0 14px rgb(223 132 165 / 60%);
+  --title-shadow: 0 0 18px rgb(223 132 165 / 45%);
+
+  /* Nav frame (lancet window and wall) */
+  --win-out: var(--accent);
+  --win-in: #577277;
+  --win-fill: rgb(16 20 31 / 85%);
+  --wall: #10141f;
+  --joint: #202e37;
+  --glass: rgb(223 132 165 / 38%);
+  --rose: #df84a5;
+  --frame-glow: drop-shadow(0 0 3px rgb(115 190 211 / 55%));
+  --frame-glow-strong: drop-shadow(0 0 4px rgb(115 190 211 / 60%));
+  --rose-glow: drop-shadow(0 0 4px rgb(223 132 165 / 60%));
+
+  /* Typography (Didact Gothic has one weight: hierarchy comes from size, case and tracking) */
+  --font-body: 'Didact Gothic', system-ui, sans-serif;
+  --font-display: 'Grenze Gotisch', 'UnifrakturMaguntia', serif;
+  --text-body: 17px;
+  --text-label: 13px;
+  --tracking-label: 0.08em;
+  --text-hero: clamp(52px, 9vw, 112px);
+  --text-section: clamp(40px, 6vw, 64px);
+  --text-title: clamp(22px, 3vw, 32px);
+  --text-card: 22px;
+  --leading: 1.55;
+
+  /* Spacing and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-pill: 999px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+  --line: 1.5px;
+
+  /* Layout: the rocket column on the right is only as wide as the rocket plus padding */
+  --nav-height: 72px;
+  --page-gutter: 6vw;
+  --rocket-width: calc(82vh * 200 / 712);
+  --rocket-gap: 3vw;
+  --rocket-right: 3vw;
+  --col: 720px;
+  --col-wide: 1480px;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #e6e6ec;
+  --surface: rgb(230 230 236 / 82%);
+  --surface-solid: #c1c1d2;
+  --border: #0e0e12;
+  --ink: #0e0e12;
+  --muted: #333346;
+  --accent: #0e0e12; /* light carries meaning with weight, not colour */
+  --accent-2: #0e0e12;
+  --accent-3: #333346;
+  --warning: #1a1a24;
+  --danger: #1a1a24;
+
+  --glow: none;
+  --glow-2: none;
+  --title-shadow: none;
+
+  --win-out: var(--ink);
+  --win-in: var(--muted);
+  --win-fill: var(--bg);
+  --wall: #c1c1d2;
+  --joint: #8080a4;
+  --glass: #e6e6ec;
+  --rose: var(--ink);
+  --frame-glow: none;
+  --frame-glow-strong: none;
+  --rose-glow: none;
+
+  color-scheme: light;
+}
