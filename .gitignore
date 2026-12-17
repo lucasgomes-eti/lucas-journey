@@ -1,0 +1,40 @@
+# Environment files: never commit real values. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Node / Astro (web/)
+node_modules/
+dist/
+.astro/
+npm-debug.log*
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Gradle / Kotlin (api/)
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+out/
+
+# Logs
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json

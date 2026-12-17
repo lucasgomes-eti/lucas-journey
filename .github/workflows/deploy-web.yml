@@ -1,0 +1,52 @@
+name: Deploy web
+
+# Publishes web/ to GitHub Pages (Pages source: "GitHub Actions").
+# The custom domain lives in the repo's Pages settings, so no CNAME file is needed.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.nvmrc'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; never cancel a deploy that is already publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUBLIC_SITE_URL: https://lucasgomes.dev.br
+    steps:
+      - uses: actions/checkout@v7
+
+      # Installs, builds and uploads web/dist as the Pages artifact.
+      - uses: withastro/action@v6
+        with:
+          path: web
+          node-version: 26
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
