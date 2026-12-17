@@ -157,6 +157,17 @@ The frame of the site, matching the prototype, with no rocket yet.
 
 **Done when:** the shell looks like the prototype in both themes on desktop and phone.
 
+**Outcome (built 17 Dec 2026).** Built as described, with these details:
+
+- **New dependencies:** gsap 3.15.1, @fontsource/grenze-gotisch 5.3.1 (weight 700 only, the one the prototype uses), and @lucide/astro 1.94.0, imported one icon at a time and rendered at build time.
+- **Hero:** uses the prototype's copy for now (name, rotating titles, intro, both buttons, scroll cue). It lives in `web/src/data/copy.ts` for Lucas to edit. The rotating word is hidden from screen readers, which hear every title once instead.
+- **Star field and backdrops:** moved to Phase 3. The Phase 2 dark theme is plain `--bg`.
+- **Theme:** `initTheme` is unit-tested and serialised into the inline `<head>` script, so the tested code is the code that runs. The toggle's label names the theme it switches to.
+- **Bug fixed from the prototype:** during the theme reveal, the View Transition overlay fires a pointer-leave on the toggle. The hover fill then emptied it and its icon went invisible for about half a second. Hover fill now ignores pointer events during a theme switch, and a regression test records the fill while the switch runs.
+- **Accessibility beyond the prototype:** a skip link; `aria-current="location"` on the active pill (tests read it instead of a CSS class); named landmarks; the logo link labelled "Lucas Gomes, back to the top".
+- **Playwright** runs four projects: Chromium, WebKit, Pixel 7 and reduced motion. WebKit needs system libraries that Debian 13 lacks, so locally it runs in Playwright's Docker image; CI installs them. The CI browser cache key now names the browsers.
+- **Dependabot:** major TypeScript updates are ignored until `@astrojs/check` and `typescript-eslint` support TypeScript 7. PR #5 was closed.
+
 ### Phase 3 — Rocket and flight
 
 The rocket and the scroll story from lift-off to landing.

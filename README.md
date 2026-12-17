@@ -4,8 +4,9 @@ The source of [lucasgomes.dev.br](https://lucasgomes.dev.br), Lucas Gomes's port
 scroll, a rocket launches, flies and lands: a metaphor for shipping a product. The look is
 Cybergoth (Cyberpunk meets Gothic), in a neon dark theme and an ink-on-paper light theme.
 
-It's built in the open, in phases. **Current state: Phase 1** (tooling, CI, deploys and a
-"Hello world"). See the [design doc](docs/design.md) and the [development plan](docs/plan.md).
+It's built in the open, in phases. **Current state: Phase 2** (design system and page shell:
+both themes, the Gothic nav, five empty sections). See the [design doc](docs/design.md) and the
+[development plan](docs/plan.md).
 
 | Part   | What                                              | Where it runs                                                    |
 | ------ | ------------------------------------------------- | ---------------------------------------------------------------- |
@@ -33,7 +34,7 @@ git config core.hooksPath .githooks
 cd web
 cp .env.example .env            # optional; defaults work for local development
 npm ci
-npx playwright install chromium # once, for the end-to-end tests
+npx playwright install chromium webkit # once, for the end-to-end tests
 npm run dev                     # http://localhost:4321
 
 # API (from the repo root, in another terminal)
@@ -55,6 +56,18 @@ Run these from `web/`:
 | `npm run check`    | Type-check with `astro check`                                            |
 | `npm test`         | Unit tests (Vitest)                                                      |
 | `npm run test:e2e` | End-to-end tests (Playwright; builds, then runs against `astro preview`) |
+
+The end-to-end tests run four Playwright projects: desktop Chromium, desktop WebKit, a phone
+viewport and a reduced-motion run. Pick one with `npm run test:e2e -- --project=chromium`. WebKit
+needs some system libraries; if it won't start, run `sudo npx playwright install-deps webkit`, or
+run it in Playwright's Docker image without installing anything:
+
+```sh
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/web -w /web --ipc=host \
+  mcr.microsoft.com/playwright:v1.66.0-noble npx playwright test --project=webkit
+```
+
+Page copy (hero text, rotating titles) lives in `web/src/data/copy.ts`.
 
 Run these from `api/`: `./gradlew run`, `./gradlew test`, `./gradlew ktlintCheck`, and
 `./gradlew build` (everything CI runs). See [api/README.md](api/README.md).
