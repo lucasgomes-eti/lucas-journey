@@ -1,0 +1,26 @@
+---
+import type { SectionId } from '../data/sections';
+
+interface Props {
+  id: SectionId;
+  title: string;
+  /** Wide sections use all the width left of the rocket column. */
+  wide?: boolean;
+}
+
+const { id, title, wide = true } = Astro.props;
+---
+
+<section id={id} class="section" aria-labelledby={`${id}-title`}>
+  <div class:list={['col', { wide }]}>
+    <h2 id={`${id}-title`}>{title}</h2>
+    <slot />
+  </div>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: 22px;
+    font-size: var(--text-section);
+  }
+</style>

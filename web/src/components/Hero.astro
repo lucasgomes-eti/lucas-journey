@@ -1,0 +1,119 @@
+---
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+
+import { hero, TITLE_INTERVAL_MS } from '../data/copy';
+
+const [firstTitle] = hero.titles;
+// Screen readers get every title once, instead of a word that keeps changing.
+const allTitles = new Intl.ListFormat('en', { type: 'conjunction' }).format(hero.titles);
+---
+
+<section id="liftoff" class="section hero" aria-labelledby="liftoff-title">
+  <div class="col">
+    <h1 id="liftoff-title">{hero.name}</h1>
+    <p class="title">
+      <span class="sr-only">
+        {hero.titlePrefix} {allTitles}
+      </span>
+      <span aria-hidden="true">
+        {hero.titlePrefix}{' '}
+        <span
+          class="word"
+          data-rotating-word
+          data-titles={JSON.stringify(hero.titles)}
+          data-interval={TITLE_INTERVAL_MS}
+          data-index="0"
+        >
+          {firstTitle}
+        </span>
+      </span>
+    </p>
+    <p class="intro">{hero.intro}</p>
+    <div class="ctas">
+      <a class="btn main" href={hero.primaryCta.href} data-hover-fill>
+        {hero.primaryCta.label}
+      </a>
+      <a class="btn" href={hero.secondaryCta.href} data-hover-fill>
+        {hero.secondaryCta.label}
+      </a>
+    </div>
+  </div>
+  <p class="cue" aria-hidden="true">
+    <ChevronDown size={18} />
+    {hero.scrollCue}
+  </p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+  }
+
+  h1 {
+    font-size: var(--text-hero);
+  }
+
+  .title {
+    margin: 14px 0 18px;
+    font-size: var(--text-title);
+  }
+
+  .word {
+    display: inline-block;
+    border-bottom: 2px solid currentcolor;
+    color: var(--accent-2);
+    text-shadow: var(--title-shadow);
+    transition:
+      opacity 0.25s,
+      transform 0.25s;
+  }
+
+  .word:global(.out) {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  .intro {
+    max-width: 52ch;
+    margin: 0 0 26px;
+    color: var(--muted);
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cue {
+    position: absolute;
+    bottom: 5vh;
+    left: var(--page-gutter);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .cue :global(svg) {
+    animation: nudge 1.6s ease-in-out infinite;
+  }
+
+  @media (width <= 767px) {
+    .cue {
+      left: 4vw;
+    }
+  }
+
+  @keyframes nudge {
+    50% {
+      transform: translateY(4px);
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/rotating-title';
+</script>

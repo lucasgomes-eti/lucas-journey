@@ -1,0 +1,42 @@
+---
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+---
+
+<!--
+  The sun shows in dark (switch to light), the moon in light (switch to dark).
+  The label is set by src/scripts/theme-toggle.ts to match the current theme.
+-->
+<button
+  type="button"
+  class="icon-btn theme-toggle"
+  data-theme-toggle
+  data-hover-fill
+  aria-label="Switch theme"
+>
+  <span class="icon" data-theme-icon>
+    <Sun class="icon-sun" size={20} />
+    <Moon class="icon-moon" size={20} />
+  </span>
+</button>
+
+<style>
+  .theme-toggle {
+    flex: none;
+    padding: 8px 12px;
+    line-height: 0;
+  }
+
+  .icon {
+    display: inline-block;
+  }
+
+  :root[data-theme='light'] .theme-toggle :global(.icon-sun),
+  :root:not([data-theme='light']) .theme-toggle :global(.icon-moon) {
+    display: none;
+  }
+</style>
+
+<script>
+  import '../scripts/theme-toggle';
+</script>
