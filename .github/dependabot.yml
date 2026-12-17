@@ -4,6 +4,11 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+    ignore:
+      # @astrojs/check and typescript-eslint don't support TypeScript 7 yet.
+      # Remove this once both list it in their peer ranges (see CLAUDE.md).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       astro:
         patterns: ['astro', '@astrojs/*']
