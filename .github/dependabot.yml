@@ -24,6 +24,11 @@ updates:
     directory: /api
     schedule:
       interval: weekly
+    ignore:
+      # The API targets JDK 21 (docs/plan.md). Only take 21.x image updates;
+      # moving to a newer JDK is a deliberate decision, not a routine bump.
+      - dependency-name: eclipse-temurin
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
