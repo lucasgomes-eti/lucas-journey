@@ -1,6 +1,8 @@
 ---
+import Backdrops from '../components/Backdrops.astro';
 import Hero from '../components/Hero.astro';
 import Nav from '../components/Nav.astro';
+import Rocket from '../components/Rocket.astro';
 import Section from '../components/Section.astro';
 import { arrival } from '../data/copy';
 import { sections } from '../data/sections';
@@ -12,6 +14,8 @@ const year = new Date().getFullYear();
 ---
 
 <Base title={pageTitle()}>
+  <Backdrops />
+  <Rocket />
   <Nav />
   <main id="content" tabindex="-1">
     <Hero />
@@ -83,6 +87,11 @@ const year = new Date().getFullYear();
 
     main :global(:is(.col, .col.wide)) {
       width: 72vw;
+    }
+
+    /* Variant B: the rocket sits faded behind the text, which takes the full width. */
+    :global(:root[data-layout='b']) main :global(:is(.col, .col.wide)) {
+      width: 92vw;
     }
   }
 </style>

@@ -1,0 +1,329 @@
+---
+/**
+ * The layered rocket from the prototype, inlined so the theme's --rk-* variables reach it.
+ * Groups that animate (src/scripts/flight.ts):
+ *   #rk-stage2  2nd stage: body, small fins, nozzle, #rk-legs, #rk-flame2
+ *   #rk-stage1  1st stage: interstage, body, big fins, 3 nozzles, #rk-flame1
+ *   #rk-capsule capsule: nose cone and porthole
+ *   #rk-disc    the game ship (hidden until Phase 6)
+ * data-stage on the wrapper: pad → cruise → separated → landed.
+ * Each wrapper has one owner, so timelines never fight over a property:
+ *   [data-rocket]      x during separation; fades out on long jumps (data-flight-layer)
+ *   [data-rocket-lift] y for the lift-off from the pad
+ *   [data-rocket-land] y for the landing
+ *   [data-rocket-bob]  y for the idle bob
+ *   svg                y for the drop after separation
+ */
+---
+
+<div class="rocket" data-rocket data-stage="pad" data-flight-layer aria-hidden="true">
+  <div class="lift" data-rocket-lift>
+    <div class="land" data-rocket-land>
+      <div class="bob" data-rocket-bob>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 712" id="rk-rocket">
+          <defs>
+            <filter id="rk-glow-filter" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"></feGaussianBlur>
+              <feMerge>
+                <feMergeNode in="blur"></feMergeNode>
+                <feMergeNode in="SourceGraphic"></feMergeNode>
+              </feMerge>
+            </filter>
+            <pattern
+              id="rk-hatch"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="6" height="6" class="rk-hatch-paper"></rect>
+              <line x1="0" y1="0" x2="0" y2="6" class="rk-hatch-ink"></line>
+            </pattern>
+            <clipPath id="rk-clip-nose">
+              <path d="M100 18 C122 40 135 82 135 130 L65 130 C65 82 78 40 100 18 Z"></path>
+            </clipPath>
+            <clipPath id="rk-clip-s2">
+              <rect x="65" y="130" width="70" height="162"></rect>
+            </clipPath>
+            <clipPath id="rk-clip-s1">
+              <rect x="62" y="322" width="76" height="240"></rect>
+            </clipPath>
+            <clipPath id="rk-clip-dome">
+              <path d="M64 98 C64 52 136 52 136 98 Z"></path>
+            </clipPath>
+          </defs>
+
+          <g id="rk-stage2">
+            <g id="rk-flame2" class="rk-hidden rk-glow">
+              <path
+                class="rk-flame-out"
+                d="M80 312 C80 340 92 360 100 386 C108 360 120 340 120 312 Z"
+              ></path>
+              <path
+                class="rk-flame-mid"
+                d="M86 312 C86 334 95 348 100 368 C105 348 114 334 114 312 Z"
+              ></path>
+              <path
+                class="rk-flame-in"
+                d="M92 312 C92 326 97 336 100 348 C103 336 108 326 108 312 Z"
+              ></path>
+            </g>
+            <g id="rk-legs" class="rk-hidden">
+              <path class="rk-metal rk-line" d="M72 256 L78 266 L50 318 L43 313 Z"></path>
+              <rect class="rk-metal rk-line" x="31" y="313" width="24" height="7" rx="3.5"></rect>
+              <path class="rk-metal rk-line" d="M128 256 L122 266 L150 318 L157 313 Z"></path>
+              <rect class="rk-metal rk-line" x="145" y="313" width="24" height="7" rx="3.5"></rect>
+            </g>
+            <g id="rk-stage2-fins">
+              <path class="rk-fin rk-line" d="M66 230 L40 276 L40 304 L66 286 Z"></path>
+              <path class="rk-fin rk-line" d="M134 230 L160 276 L160 304 L134 286 Z"></path>
+            </g>
+            <path
+              id="rk-stage2-nozzle"
+              class="rk-metal rk-line"
+              d="M86 292 L114 292 L120 312 L80 312 Z"
+            ></path>
+            <g id="rk-stage2-body">
+              <rect class="rk-body" x="65" y="130" width="70" height="162"></rect>
+              <g clip-path="url(#rk-clip-s2)">
+                <rect class="rk-shade" x="117" y="130" width="20" height="162"></rect>
+                <rect class="rk-stripe" x="60" y="146" width="80" height="10"></rect>
+                <rect class="rk-stripe" x="60" y="161" width="80" height="4"></rect>
+              </g>
+              <line class="rk-thin" x1="66" y1="214" x2="134" y2="214"></line>
+              <rect class="rk-line rk-none" x="65" y="130" width="70" height="162"></rect>
+            </g>
+          </g>
+
+          <g id="rk-stage1">
+            <g id="rk-flame1" class="rk-glow">
+              <path
+                class="rk-flame-out"
+                d="M66 584 C64 630 86 660 100 702 C114 660 136 630 134 584 Z"
+              ></path>
+              <path
+                class="rk-flame-mid"
+                d="M76 584 C76 622 92 646 100 674 C108 646 124 622 124 584 Z"
+              ></path>
+              <path
+                class="rk-flame-in"
+                d="M88 584 C88 608 96 624 100 642 C104 624 112 608 112 584 Z"
+              ></path>
+            </g>
+            <g id="rk-stage1-fins">
+              <path class="rk-fin rk-line" d="M62 458 L18 540 L18 590 L62 566 Z"></path>
+              <path class="rk-fin rk-line" d="M138 458 L182 540 L182 590 L138 566 Z"></path>
+            </g>
+            <g id="rk-stage1-nozzles">
+              <path class="rk-metal rk-line" d="M70 562 L86 562 L89 584 L67 584 Z"></path>
+              <path class="rk-metal rk-line" d="M114 562 L130 562 L133 584 L111 584 Z"></path>
+              <path class="rk-metal rk-line" d="M92 562 L108 562 L111 584 L89 584 Z"></path>
+            </g>
+            <rect
+              id="rk-interstage"
+              class="rk-inter rk-line"
+              x="66"
+              y="292"
+              width="68"
+              height="30"
+            ></rect>
+            <g id="rk-stage1-body">
+              <rect class="rk-body" x="62" y="322" width="76" height="240"></rect>
+              <g clip-path="url(#rk-clip-s1)">
+                <rect class="rk-shade" x="118" y="322" width="22" height="240"></rect>
+                <rect class="rk-stripe" x="58" y="338" width="84" height="10"></rect>
+                <rect class="rk-stripe" x="58" y="528" width="84" height="8"></rect>
+              </g>
+              <line class="rk-thin" x1="63" y1="430" x2="137" y2="430"></line>
+              <rect class="rk-line rk-none" x="62" y="322" width="76" height="240"></rect>
+            </g>
+          </g>
+
+          <g id="rk-capsule">
+            <path
+              class="rk-body"
+              d="M100 18 C122 40 135 82 135 130 L65 130 C65 82 78 40 100 18 Z"
+            ></path>
+            <g clip-path="url(#rk-clip-nose)">
+              <rect class="rk-shade" x="117" y="10" width="24" height="124"></rect>
+            </g>
+            <path
+              class="rk-line rk-none"
+              d="M100 18 C122 40 135 82 135 130 L65 130 C65 82 78 40 100 18 Z"
+            ></path>
+            <g id="rk-porthole">
+              <circle class="rk-stripe rk-line rk-glow" cx="100" cy="88" r="17"></circle>
+              <circle class="rk-window rk-line" cx="100" cy="88" r="11"></circle>
+              <path class="rk-glare" d="M94 85 A7 7 0 0 1 99 81"></path>
+            </g>
+          </g>
+
+          <g id="rk-disc" class="rk-hidden">
+            <ellipse class="rk-metal rk-line" cx="100" cy="110" rx="40" ry="10"></ellipse>
+            <ellipse class="rk-fin rk-line" cx="100" cy="100" rx="78" ry="18"></ellipse>
+            <path class="rk-body" d="M64 98 C64 52 136 52 136 98 Z"></path>
+            <g clip-path="url(#rk-clip-dome)">
+              <rect class="rk-shade" x="118" y="40" width="24" height="60"></rect>
+            </g>
+            <path class="rk-line rk-none" d="M64 98 C64 52 136 52 136 98 Z"></path>
+            <circle class="rk-stripe rk-line rk-glow" cx="100" cy="78" r="14"></circle>
+            <circle class="rk-window rk-line" cx="100" cy="78" r="9"></circle>
+            <path class="rk-glare" d="M95 76 A6 6 0 0 1 99 72"></path>
+            <g class="rk-glow">
+              <circle class="rk-light rk-line" cx="44" cy="103" r="4.5"></circle>
+              <circle class="rk-light rk-line" cx="72" cy="110" r="4.5"></circle>
+              <circle class="rk-light rk-line" cx="100" cy="112" r="4.5"></circle>
+              <circle class="rk-light rk-line" cx="128" cy="110" r="4.5"></circle>
+              <circle class="rk-light rk-line" cx="156" cy="103" r="4.5"></circle>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The column on the right is only as wide as the rocket plus padding. */
+  .rocket {
+    position: fixed;
+    top: 9vh;
+    right: var(--rocket-right);
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    width: calc(var(--rocket-width) + 2 * var(--rocket-gap));
+    height: 82vh;
+    pointer-events: none;
+  }
+
+  .lift,
+  .land,
+  .bob {
+    display: flex;
+    justify-content: center;
+    height: 100%;
+  }
+
+  svg {
+    width: auto;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Phone, variant A: the rocket stays on the right at about a fifth of the width. */
+  @media (width <= 767px) {
+    .rocket {
+      top: 14vh;
+      right: 1vw;
+      width: 22vw;
+      height: 66vh;
+    }
+
+    /* Variant B (?layout=b): behind the content, faded, so the text gets the full width. */
+    :global(:root[data-layout='b']) .rocket {
+      right: 0;
+      left: 0;
+      width: auto;
+      opacity: 0.22;
+    }
+  }
+
+  .rk-line {
+    stroke: var(--rk-outline);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .rk-thin {
+    fill: none;
+    stroke: var(--rk-outline);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .rk-none {
+    fill: none;
+  }
+
+  .rk-body {
+    fill: var(--rk-body);
+  }
+
+  .rk-shade {
+    fill: var(--rk-shade);
+  }
+
+  .rk-fin {
+    fill: var(--rk-fin);
+  }
+
+  .rk-stripe {
+    fill: var(--rk-stripe);
+  }
+
+  .rk-metal {
+    fill: var(--rk-metal);
+  }
+
+  .rk-inter {
+    fill: var(--rk-inter);
+  }
+
+  .rk-window {
+    fill: var(--rk-window);
+  }
+
+  .rk-glare {
+    fill: none;
+    stroke: var(--rk-glare);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .rk-light {
+    fill: var(--rk-light);
+  }
+
+  .rk-flame-out,
+  .rk-flame-mid,
+  .rk-flame-in {
+    stroke: var(--rk-flame-stroke);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+
+  .rk-flame-out {
+    fill: var(--rk-flame-out);
+  }
+
+  .rk-flame-mid {
+    fill: var(--rk-flame-mid);
+  }
+
+  .rk-flame-in {
+    fill: var(--rk-flame-in);
+  }
+
+  .rk-glow {
+    filter: var(--rk-glow);
+  }
+
+  .rk-hidden {
+    opacity: 0;
+  }
+
+  .rk-hatch-paper {
+    fill: var(--rk-hatch-paper);
+  }
+
+  .rk-hatch-ink {
+    stroke: var(--rk-hatch-ink);
+    stroke-width: 1.8;
+  }
+</style>
+
+<script>
+  import '../scripts/flight';
+</script>

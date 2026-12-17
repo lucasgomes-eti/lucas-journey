@@ -1,0 +1,263 @@
+---
+/**
+ * Decorative layers behind the content (docs/design.md → Rocket animation storyboard):
+ * the star field; the ground and pad at LiftOff; meteors (Projects), planets (Skills) and
+ * a nebula (Experience), shown from <body data-scene>; the planet surface at Arrival.
+ * All hidden from screen readers. src/scripts/flight.ts moves the ground and the surface.
+ */
+import { meteorField } from '../lib/flight';
+
+const meteors = meteorField(14);
+const planets = [
+  { size: 90, left: '62%', top: '14%', duration: 22, ring: true },
+  { size: 34, left: '84%', top: '58%', duration: 16, ring: false },
+  { size: 150, left: '-50px', top: '70%', duration: 30, ring: false },
+];
+const craters = [
+  { left: '8%', top: '28%', width: 90, height: 22 },
+  { left: '31%', top: '52%', width: 46, height: 12 },
+  { left: '52%', top: '22%', width: 130, height: 28 },
+  { left: '70%', top: '60%', width: 60, height: 14 },
+];
+---
+
+<div class="sky" aria-hidden="true"></div>
+
+<div class="scene" data-ground data-flight-layer aria-hidden="true">
+  <div class="pad" data-pad></div>
+  <div class="ground"></div>
+</div>
+
+<div class="meteors" data-backdrop="projects" aria-hidden="true">
+  {meteors.map((m) => (
+    <span
+      class="meteor"
+      style={`left:${m.left}%;--still:${m.still}vh;animation-duration:${m.duration}s;animation-delay:${m.delay}s`}
+    />
+  ))}
+</div>
+
+<div class="planets" data-backdrop="skills" aria-hidden="true">
+  {planets.map((p) => (
+    <div
+      class:list={['planet', { ring: p.ring }]}
+      style={`width:${p.size}px;height:${p.size}px;left:${p.left};top:${p.top};animation-duration:${p.duration}s`}
+    />
+  ))}
+</div>
+
+<div class="nebula" data-backdrop="experience" aria-hidden="true"></div>
+
+<div class="surface" data-surface data-flight-layer aria-hidden="true">
+  {craters.map((c) => (
+    <span
+      class="crater"
+      style={`left:${c.left};top:${c.top};width:${c.width}px;height:${c.height}px`}
+    />
+  ))}
+  <span class="dust" data-dust></span>
+</div>
+
+<style>
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, var(--star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 12%, var(--star) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 64%, var(--star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 72%, var(--star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 52% 40%, var(--star) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 34% 90%, var(--star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 64% 82%, var(--star) 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 48%, var(--star) 50%, transparent 51%);
+  }
+
+  /* LiftOff: the ground and the launch pad under the rocket */
+  .scene {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .ground {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 12vh;
+    border-top: 3px solid var(--ink);
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0 10px,
+      color-mix(in srgb, var(--ink) 12%, transparent) 10px 12px
+    );
+  }
+
+  :global(:root:not([data-theme='light'])) .ground {
+    border-top-color: var(--accent);
+    box-shadow: 0 -6px 22px -10px var(--accent);
+  }
+
+  .pad {
+    position: absolute;
+    right: calc(var(--rocket-centre) - var(--rocket-width) * 0.475);
+    bottom: 12vh;
+    width: calc(var(--rocket-width) * 0.95);
+    height: 10px;
+    border-radius: 3px 3px 0 0;
+    background: var(--ink);
+  }
+
+  /* Section backdrops fade in when the scroll spy names their section. */
+  .meteors,
+  .planets,
+  .nebula {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+
+  :global(body[data-scene='projects']) .meteors,
+  :global(body[data-scene='skills']) .planets,
+  :global(body[data-scene='experience']) .nebula {
+    opacity: 1;
+  }
+
+  .nebula {
+    background: var(--nebula);
+  }
+
+  .meteor {
+    position: absolute;
+    top: -20vh;
+    width: 3px;
+    height: 110px;
+    border-radius: 3px;
+    background: linear-gradient(var(--meteor-tail), var(--meteor-tail-2));
+    animation: fall linear infinite;
+  }
+
+  .meteor::after {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    border-radius: 50%;
+    background: var(--meteor-head);
+    box-shadow: 0 0 10px var(--meteor-head);
+    content: '';
+  }
+
+  :global(:root[data-theme='light']) .meteor::after {
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    box-shadow: none;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(140vh);
+    }
+  }
+
+  .planet {
+    position: absolute;
+    border: 3px solid var(--planet-line);
+    border-radius: 50%;
+    background: var(--planet);
+    animation: drift 22s linear infinite;
+  }
+
+  .planet.ring::after {
+    position: absolute;
+    top: 42%;
+    left: -40%;
+    width: 180%;
+    height: 16%;
+    border: 3px solid var(--planet-line);
+    border-radius: 50%;
+    transform: rotate(-14deg);
+    content: '';
+  }
+
+  @keyframes drift {
+    from {
+      transform: translateY(-8vh);
+    }
+
+    to {
+      transform: translateY(8vh);
+    }
+  }
+
+  /* Arrival: a cratered surface rises from the bottom (moved by the landing timeline). */
+  .surface {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    height: 16vh;
+    border-top: 3px solid var(--surface-edge);
+    background: linear-gradient(var(--surface-top), var(--bg) 90%);
+    box-shadow: var(--surface-glow);
+    pointer-events: none;
+    transform: translateY(110%);
+  }
+
+  :global(:root[data-theme='light']) .surface {
+    background:
+      repeating-linear-gradient(135deg, transparent 0 9px, rgb(14 14 18 / 14%) 9px 11px), #e6e6ec;
+  }
+
+  .crater {
+    position: absolute;
+    border: 2px solid var(--muted);
+    border-top-color: transparent;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  .dust {
+    position: absolute;
+    top: -14px;
+    right: calc(var(--rocket-centre) - 60px);
+    width: 120px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--ink) 35%, transparent),
+      transparent
+    );
+    opacity: 0;
+  }
+
+  @media (width <= 767px) {
+    .pad {
+      right: calc(var(--rocket-centre) - 10vw);
+      width: 20vw;
+    }
+  }
+
+  /* Reduced motion: meteors rest mid-sky, and the ground is simply gone once the visitor
+     leaves LiftOff instead of dropping away with the scroll. */
+  @media (prefers-reduced-motion: reduce) {
+    .meteor {
+      top: var(--still);
+    }
+
+    :global(body[data-scene]:not([data-scene='liftoff'])) .scene {
+      visibility: hidden;
+    }
+  }
+</style>
