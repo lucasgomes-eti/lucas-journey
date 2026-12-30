@@ -24,7 +24,7 @@
     "@fontsource/didact-gothic": "5.3.1",
     "@fontsource/grenze-gotisch": "5.3.1",
     "@lucide/astro": "1.94.0",
-    "astro": "7.5.2",
+    "astro": "7.5.3",
     "gsap": "3.15.1"
   },
   "devDependencies": {
